@@ -7,7 +7,7 @@
   - '|'  = 줄바꿈
   - '||' = 문단 띄우기
   - '*강조*' = 본문 안 골드 하이라이트
-  - 출처(선택) = 카드 하단 작은 회색 글씨
+  - 출처(선택) = 카드 하단 작은 회색 글씨 (생략하면 "린치핀 블랙스톤")
 """
 import asyncio
 import html
@@ -85,7 +85,7 @@ async def _render(headline: str, body: str, out: str, source: str = ""):
     tmp.unlink()
 
 
-def make_card(headline: str, body: str, out: str, source: str = "") -> str:
+def make_card(headline: str, body: str, out: str, source: str = "린치핀 블랙스톤") -> str:
     asyncio.run(_render(headline, body, out, source))
     return out
 
