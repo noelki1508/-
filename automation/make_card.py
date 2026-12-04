@@ -28,6 +28,7 @@ body {{ background:#000; }}
   width:1080px; height:1080px; background:#000;
   display:flex; flex-direction:column; justify-content:center;
   padding:0 112px;
+  text-align:center;
   font-family:'Myeongjo', serif;
 }}
 .headline {{
