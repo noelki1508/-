@@ -10,12 +10,15 @@
 사용법:
     python make_video.py 영상01            # 영상01 폴더로 영상 만들기
     python make_video.py 영상01 --dry-run  # 영상은 만들지 않고 곡 목록·시간만 확인
+    python make_video.py 영상01 --rain-volume 12  # 빗소리 크게 (기본 18, 숫자가 클수록 작아요)
 
 폴더 안에 넣을 것:
     01_Inkleaf.mp3, 02_Pagedrift.mp3 ...  음악 파일 (이름 순서 = 곡 순서)
     cover.jpg                             썸네일 사진 한 장 (jpg/png/webp)
     곡이름.txt   (선택) 한 줄에 하나씩 곡 이름. 없으면 파일 이름에서 가져와요.
     해시태그.txt (선택) 설명란 맨 아래에 붙일 해시태그.
+    빗소리.mp3   (선택) 영상 전체에 작게 깔 빗소리. 이름이 '빗소리' 또는 'rain'으로
+                 시작하면 곡이 아니라 배경 소리로 써요. 곡보다 짧으면 반복해서 깔아요.
 """
 
 from __future__ import annotations
@@ -35,6 +38,8 @@ FADE_OUT_SEC = 3.0
 TARGET_LUFS = -14
 VIDEO_SIZE = (1920, 1080)
 FPS = 6  # 사진 한 장짜리 영상이라 낮아도 화질은 같고 훨씬 빨라요
+RAIN_PREFIXES = ("빗소리", "rain")
+RAIN_BELOW_MUSIC_DB = 18  # 빗소리를 음악보다 몇 dB 작게 깔지 (12 크게 · 18 보통 · 24 작게)
 
 AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".flac", ".ogg"}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -104,8 +109,16 @@ def timestamp(seconds: float, with_hours: bool) -> str:
     return f"{h}:{m:02d}:{s:02d}" if with_hours else f"{m:02d}:{s:02d}"
 
 
+def is_rain(path: Path) -> bool:
+    return path.stem.lower().startswith(RAIN_PREFIXES)
+
+
 def plan(folder: Path, ffmpeg: str, crossfade: float):
-    tracks = sorted((p for p in folder.iterdir() if p.suffix.lower() in AUDIO_EXTS), key=natural_key)
+    audio = sorted((p for p in folder.iterdir() if p.suffix.lower() in AUDIO_EXTS), key=natural_key)
+    tracks = [p for p in audio if not is_rain(p)]
+    rains = [p for p in audio if is_rain(p)]
+    if len(rains) > 1:
+        print(f"ℹ️  빗소리 파일이 여러 개라 첫 번째({rains[0].name})를 써요.")
     images = sorted((p for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS), key=natural_key)
     if not tracks:
         sys.exit(f"'{folder}'에 음악 파일(mp3 등)이 없어요.")
@@ -133,15 +146,18 @@ def plan(folder: Path, ffmpeg: str, crossfade: float):
         starts.append(t)
         t += d - crossfade
     total = sum(durations) - crossfade * (len(tracks) - 1)
-    return tracks, images[0], names, durations, starts, total
+    return tracks, images[0], names, durations, starts, total, (rains[0] if rains else None)
 
 
-def build_command(ffmpeg, tracks, image, total, crossfade, fps, out_path):
+def build_command(ffmpeg, tracks, image, total, crossfade, fps, out_path,
+                  rain=None, rain_below_db=RAIN_BELOW_MUSIC_DB):
     w, h = VIDEO_SIZE
     cmd = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-stats",
            "-loop", "1", "-framerate", str(fps), "-i", str(image)]
     for t in tracks:
         cmd += ["-i", str(t)]
+    if rain:
+        cmd += ["-stream_loop", "-1", "-i", str(rain)]  # 곡보다 짧으면 끝까지 반복
 
     parts = [f"[{i + 1}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}]" for i in range(len(tracks))]
     last = "a0"
@@ -149,8 +165,18 @@ def build_command(ffmpeg, tracks, image, total, crossfade, fps, out_path):
         parts.append(f"[{last}][a{i}]acrossfade=d={crossfade}:c1=tri:c2=tri[x{i}]")
         last = f"x{i}"
     fade_out_start = max(total - FADE_OUT_SEC, 0)
-    parts.append(f"[{last}]loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11,aresample=48000,"
-                 f"afade=t=in:d={FADE_IN_SEC},afade=t=out:st={fade_out_start:.2f}:d={FADE_OUT_SEC}[aout]")
+    fades = f"afade=t=in:d={FADE_IN_SEC},afade=t=out:st={fade_out_start:.2f}:d={FADE_OUT_SEC}"
+    music = f"[{last}]loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11,aresample=48000"
+    if rain:
+        # 빗소리 파일마다 크기가 달라서, 먼저 음악보다 정해진 만큼 작게 맞춘 뒤 섞어요.
+        parts.append(music + "[music]")
+        parts.append(f"[{len(tracks) + 1}:a]aresample=48000,aformat=channel_layouts=stereo,"
+                     f"atrim=0:{total:.2f},asetpts=PTS-STARTPTS,"
+                     f"loudnorm=I={TARGET_LUFS - rain_below_db}:TP=-6:LRA=7,aresample=48000[rain]")
+        parts.append("[music][rain]amix=inputs=2:duration=first:normalize=0,"
+                     f"alimiter=limit=0.84:level=0,{fades}[aout]")
+    else:
+        parts.append(f"{music},{fades}[aout]")
     parts.append(f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},format=yuv420p[vout]")
 
     cmd += ["-filter_complex", ";".join(parts), "-map", "[vout]", "-map", "[aout]",
@@ -166,6 +192,9 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="영상은 만들지 않고 곡 목록과 시간만 확인")
     parser.add_argument("--crossfade", type=float, default=CROSSFADE_SEC, help="곡 사이 겹치는 시간(초), 기본 3")
     parser.add_argument("--fps", type=int, default=FPS, help="영상 프레임 수, 기본 6")
+    parser.add_argument("--rain-volume", type=float, default=RAIN_BELOW_MUSIC_DB,
+                        help="빗소리를 음악보다 몇 dB 작게 깔지, 기본 18 (12 크게 · 24 작게)")
+    parser.add_argument("--no-rain", action="store_true", help="폴더에 빗소리 파일이 있어도 깔지 않기")
     args = parser.parse_args()
 
     folder = Path(args.folder).expanduser().resolve()
@@ -173,7 +202,9 @@ def main() -> None:
         sys.exit(f"폴더를 찾을 수 없어요: {folder}")
 
     ffmpeg = find_ffmpeg()
-    tracks, image, names, durations, starts, total = plan(folder, ffmpeg, args.crossfade)
+    tracks, image, names, durations, starts, total, rain = plan(folder, ffmpeg, args.crossfade)
+    if args.no_rain:
+        rain = None
 
     with_hours = total >= 3600
     tracklist = "\n".join(f"{timestamp(s, with_hours)} {n}" for s, n in zip(starts, names))
@@ -181,6 +212,8 @@ def main() -> None:
     hashtags = read_text(hashtags_file).strip() if hashtags_file.exists() else DEFAULT_HASHTAGS
 
     print(f"🎵 {len(tracks)}곡, 총 {timestamp(total, True)}  /  배경: {image.name}")
+    if rain:
+        print(f"🌧️  빗소리: {rain.name} (음악보다 {args.rain_volume:g}dB 작게, 영상 끝까지 반복)")
     for s, n, d, t in zip(starts, names, durations, tracks):
         print(f"   {timestamp(s, with_hours)}  {n:<20} ({timestamp(d, False)})  {t.name}")
 
@@ -194,7 +227,8 @@ def main() -> None:
 
     out_path = folder / OUTPUT_VIDEO
     print(f"🎬 영상 만드는 중... (30분 영상 기준 몇 분 걸려요)")
-    cmd = build_command(ffmpeg, tracks, image, total, args.crossfade, args.fps, out_path)
+    cmd = build_command(ffmpeg, tracks, image, total, args.crossfade, args.fps, out_path,
+                        rain, args.rain_volume)
     result = subprocess.run(cmd)
     if result.returncode != 0:
         sys.exit("❌ 영상 만들기에 실패했어요. 위의 오류 메시지를 확인해 주세요.")

@@ -31,7 +31,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_video import (AUDIO_EXTS, IMAGE_EXTS, TARGET_LUFS, duration_of,  # noqa: E402
+from make_video import (AUDIO_EXTS, IMAGE_EXTS, TARGET_LUFS, duration_of, is_rain,  # noqa: E402
                         find_ffmpeg, natural_key, read_text, timestamp)
 
 W, H = 1920, 1080
@@ -244,7 +244,7 @@ def main() -> None:
     if not folder.is_dir():
         sys.exit(f"폴더를 찾을 수 없어요: {folder}")
 
-    songs = sorted((p for p in folder.iterdir() if p.suffix.lower() in AUDIO_EXTS), key=natural_key)
+    songs = sorted((p for p in folder.iterdir() if p.suffix.lower() in AUDIO_EXTS and not is_rain(p)), key=natural_key)
     images = sorted((p for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS), key=natural_key)
     timing = folder / TIMING_FILE
     if not songs:
