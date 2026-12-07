@@ -1,0 +1,55 @@
+재즈합 공부 플레이리스트 16곡 (수노 프롬프트)
+
+모든 곡 공통
+- Instrumental 켜기, 가사 칸 비우기
+- Weirdness 30~40% / Style Influence 70~80%
+- Exclude Styles(제외 칸):
+vocals, singing, humming, rap, vocal chops, fast tempo, double time, busy hi-hats, upbeat, energetic, EDM, trap, distorted guitar, guitar solo, orchestral, loud synth lead
+
+01. Low End Notes  (72 BPM) - 기본 그대로 + LP 지직거림으로 문 열기
+sophisticated instrumental lo-fi jazz hop, slow tempo, 72 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, gentle vinyl crackle, calm focus study music, no vocals
+
+02. Page 47  (74 BPM) - 따뜻한 빈티지 건반(우를리처)이 살짝
+sophisticated instrumental lo-fi jazz hop, slow tempo, 74 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, warm Wurlitzer touches, calm focus study music, no vocals
+
+03. Quiet Pocket  (70 BPM) - 스네어를 빗자루로 쓸듯 부드럽게
+sophisticated instrumental lo-fi jazz hop, slow tempo, 70 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, brushed snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, calm focus study music, no vocals
+
+04. Margin Groove  (76 BPM) - 베이스가 조금 더 펑키하게 통통
+sophisticated instrumental lo-fi jazz hop, slow tempo, 76 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, slightly funky bassline with ghost notes, calm focus study music, no vocals
+
+05. Highlighter  (72 BPM) - 기타를 따뜻한 클래식 기타(나일론)로
+sophisticated instrumental lo-fi jazz hop, slow tempo, 72 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked nylon string acoustic guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, calm focus study music, no vocals
+
+06. Ink & Bass  (70 BPM) - 베이스가 멜로디를 맡는 곡
+sophisticated instrumental lo-fi jazz hop, slow tempo, 70 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, bass carries the main melody, sparse keys, calm focus study music, no vocals
+
+07. Late Desk  (68 BPM) - 밤 감성 + 멀리서 들리는 조용한 트럼펫
+sophisticated instrumental lo-fi jazz hop, slow tempo, 68 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, late night city mood, very soft distant muted trumpet, calm focus study music, no vocals
+
+08. Bassline Theory  (74 BPM) - 재즈 트리오처럼 걸어가는 베이스
+sophisticated instrumental lo-fi jazz hop, slow tempo, 74 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, walking bass passages, jazz trio feel, calm focus study music, no vocals
+
+09. Coffee Ring  (72 BPM) - 맑은 비브라폰(철금) 소리가 포인트
+sophisticated instrumental lo-fi jazz hop, slow tempo, 72 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, soft vibraphone accents, calm focus study music, no vocals
+
+10. Night Shift Study  (70 BPM) - 조금 어둡고 차분한 단조
+sophisticated instrumental lo-fi jazz hop, slow tempo, 70 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, moody minor key, dim desk lamp mood, calm focus study music, no vocals
+
+11. Soft Focus  (72 BPM) - 몽글몽글한 기타 + 카세트테이프 질감
+sophisticated instrumental lo-fi jazz hop, slow tempo, 72 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, dreamy chorus guitar tone, subtle tape wobble, calm focus study music, no vocals
+
+12. Window Seat  (74 BPM) - 햇살 드는 카페처럼 밝고 포근하게
+sophisticated instrumental lo-fi jazz hop, slow tempo, 74 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, warm sunny major key, cozy cafe afternoon, calm focus study music, no vocals
+
+13. Footnotes  (72 BPM) - 악기 수를 줄여 여백이 많은 곡
+sophisticated instrumental lo-fi jazz hop, slow tempo, 72 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, sparse arrangement, lots of space between notes, calm focus study music, no vocals
+
+14. Slow Turn  (70 BPM) - 네오소울 화음 + 기타 슬라이드
+sophisticated instrumental lo-fi jazz hop, slow tempo, 70 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, slow laid-back boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, neo-soul chords, gentle guitar slides, calm focus study music, no vocals
+
+15. Last Chapter  (68 BPM) - 드럼을 더 부드럽게, 마무리 분위기
+sophisticated instrumental lo-fi jazz hop, slow tempo, 68 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, soft gentle boom bap drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, mellow, winding down, calm focus study music, no vocals
+
+16. Lights Off  (66 BPM) - 가장 느리고 조용하게, 플레이리스트 마지막 곡
+sophisticated instrumental lo-fi jazz hop, slow tempo, 66 BPM, half-time feel, relaxed groovy bass-driven, deep warm electric bass with smooth melodic basslines, fingerpicked clean electric guitar, fingerstyle plucked jazz guitar arpeggios, soft guitar harmonics, very soft quiet drums, soft snare, sparse gentle hi-hats, mellow Rhodes electric piano chords, jazzy 9th chords, unhurried, lazy groove, smooth clean mix, warm analog texture, minimal melody, slowly fading lazy groove, gentle ending, calm focus study music, no vocals
