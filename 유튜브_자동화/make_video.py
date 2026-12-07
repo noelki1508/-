@@ -17,6 +17,8 @@
     cover.jpg                             썸네일 사진 한 장 (jpg/png/webp)
     곡이름.txt   (선택) 한 줄에 하나씩 곡 이름. 없으면 파일 이름에서 가져와요.
     해시태그.txt (선택) 설명란 맨 아래에 붙일 해시태그.
+    설명란_양식*.txt (선택) 내가 쓴 설명란. 그 안의 {곡목록} 자리에 곡 시간표가 들어가요.
+                 이 파일이 있으면 기본 설명란과 해시태그.txt 대신 이걸 써요.
     빗소리.mp3   (선택) 영상 전체에 작게 깔 빗소리. 이름이 '빗소리' 또는 'rain'으로
                  시작하면 곡이 아니라 배경 소리로 써요. 곡보다 짧으면 반복해서 깔아요.
 """
@@ -218,8 +220,17 @@ def main() -> None:
         print(f"   {timestamp(s, with_hours)}  {n:<20} ({timestamp(d, False)})  {t.name}")
 
     desc_path = folder / OUTPUT_DESC
-    desc_path.write_text(DESCRIPTION_TEMPLATE.format(
-        tracklist=tracklist, channel=CHANNEL_NAME, hashtags=hashtags), encoding="utf-8")
+    templates = sorted(folder.glob("설명란_양식*.txt"), key=natural_key)
+    if templates:
+        custom = read_text(templates[0])
+        if "{곡목록}" not in custom:
+            print(f"⚠️  {templates[0].name}에 {{곡목록}} 자리가 없어서 곡 시간표를 맨 아래에 붙였어요.")
+            custom = custom.rstrip() + "\n\n{곡목록}\n"
+        description = custom.replace("{곡목록}", tracklist)
+    else:
+        description = DESCRIPTION_TEMPLATE.format(
+            tracklist=tracklist, channel=CHANNEL_NAME, hashtags=hashtags)
+    desc_path.write_text(description, encoding="utf-8")
     print(f"📝 설명란 저장: {desc_path.name}")
 
     if args.dry_run:
