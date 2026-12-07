@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가사 타이밍 기록</title>
+<style>
+  :root {
+    --bg: #faf9f7; --card: #ffffff; --ink: #1f1e1c; --quiet: #6b6862;
+    --line: #e4e1dc; --accent: #c2541b; --accent-soft: #fbeee6; --done: #2f7d4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1a18; --card: #252421; --ink: #f2efe9; --quiet: #a9a49b;
+            --line: #3a3833; --accent: #f08a52; --accent-soft: #3a2a20; --done: #6cc28f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.6 -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: var(--quiet); margin: 0 0 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  textarea { width: 100%; min-height: 200px; border: 1px solid var(--line); border-radius: 8px;
+             padding: 10px; font: inherit; background: var(--bg); color: var(--ink); }
+  audio { width: 100%; margin-top: 8px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); padding: 10px 16px;
+           background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #tap { width: 100%; padding: 28px 16px; font-size: 20px; margin: 12px 0 8px; }
+  .now { font-size: 22px; font-weight: 600; min-height: 1.6em; }
+  .next { color: var(--quiet); min-height: 1.6em; }
+  .hint { color: var(--quiet); font-size: 14px; }
+  ol { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow: auto; }
+  li { display: flex; gap: 12px; padding: 4px 8px; border-radius: 6px; }
+  li .t { width: 72px; flex: none; font-variant-numeric: tabular-nums; color: var(--quiet); }
+  li.section { color: var(--quiet); font-size: 14px; }
+  li.current { background: var(--accent-soft); font-weight: 600; }
+  li.timed .t { color: var(--done); }
+</style>
+</head>
+<body>
+<main>
+  <h1>가사 타이밍 기록</h1>
+  <p class="sub">노래를 들으며 가사가 시작될 때마다 스페이스바(또는 큰 버튼)를 누르세요. 파일은 이 컴퓨터 밖으로 나가지 않아요.</p>
+
+  <section>
+    <h2>1. 노래 파일 고르기</h2>
+    <input type="file" id="file" accept="audio/*">
+    <audio id="audio" controls></audio>
+  </section>
+
+  <section>
+    <h2>2. 가사 붙여넣기</h2>
+    <p class="hint">[Verse 1] 처럼 대괄호로 시작하는 줄은 구간 표시예요. 구간마다 배경 사진이 바뀌어요. 누를 필요는 없어요.</p>
+    <textarea id="lyrics" placeholder="[Intro]&#10;&#10;[Verse 1]&#10;밤이 새도록 던진 그물&#10;빈 배 위에 지친 새벽"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="start" class="primary">기록 시작 (처음부터 재생)</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 누르기</h2>
+    <div class="now" id="now">기록 시작을 누르세요</div>
+    <div class="next" id="next"></div>
+    <button id="tap" class="primary" disabled>이 줄 시작! (스페이스바)</button>
+    <div class="row">
+      <button id="undo" disabled>한 줄 되돌리기 (Backspace)</button>
+      <span class="hint">되돌리면 3초 앞으로 돌아가요.</span>
+    </div>
+    <ol id="list" style="margin-top:12px"></ol>
+  </section>
+
+  <section>
+    <h2>4. 저장하기</h2>
+    <p class="hint">다 누르면 아래에 결과가 나와요. 「가사타이밍.txt」로 저장해서 노래·사진과 같은 폴더에 넣으세요. 숫자는 여기서 직접 고쳐도 돼요.</p>
+    <textarea id="out" readonly></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="save" class="primary" disabled>가사타이밍.txt 저장</button>
+      <button id="copy" disabled>복사</button>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+let items = [];   // {text, section, time}
+let cursor = -1;  // index into lyric items (non-section) being waited on
+let lyricIdx = [];
+
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) audio.src = URL.createObjectURL(f);
+});
+
+function fmt(t) {
+  if (t == null) return '';
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return `${m}:${s.toFixed(2).padStart(5, '0')}`;
+}
+
+function render() {
+  const list = $('list');
+  list.innerHTML = '';
+  items.forEach((it, i) => {
+    const li = document.createElement('li');
+    if (it.section) li.classList.add('section');
+    if (it.time != null) li.classList.add('timed');
+    if (lyricIdx[cursor] === i) li.classList.add('current');
+    const t = document.createElement('span'); t.className = 't'; t.textContent = fmt(it.time);
+    const x = document.createElement('span'); x.textContent = it.text;
+    li.append(t, x);
+    list.append(li);
+  });
+  const cur = list.querySelector('.current');
+  if (cur) cur.scrollIntoView({block: 'center'});
+  const now = lyricIdx[cursor] != null ? items[lyricIdx[cursor]].text : '끝! 아래에서 저장하세요';
+  const nxt = lyricIdx[cursor + 1] != null ? '다음: ' + items[lyricIdx[cursor + 1]].text : '';
+  $('now').textContent = cursor >= 0 ? now : '기록 시작을 누르세요';
+  $('next').textContent = cursor >= 0 ? nxt : '';
+  const finished = cursor >= lyricIdx.length;
+  $('tap').disabled = cursor < 0 || finished;
+  $('undo').disabled = cursor <= 0;
+  updateOutput();
+}
+
+// Section start = shortly before its first lyric line (the first section starts at 0).
+function sectionTimes() {
+  let seenLyric = false;
+  items.forEach((it, i) => {
+    if (!it.section) { if (it.time != null) seenLyric = true; return; }
+    const next = items.slice(i + 1).find(x => !x.section);
+    if (!seenLyric) { it.time = 0; return; }
+    it.time = next && next.time != null ? Math.max(0, next.time - 0.5) : null;
+  });
+}
+
+function updateOutput() {
+  sectionTimes();
+  const lines = items.filter(it => it.time != null).map(it => `${fmt(it.time)}\t${it.text}`);
+  $('out').value = lines.join('\n');
+  const done = cursor >= lyricIdx.length && lyricIdx.length > 0;
+  $('save').disabled = !done;
+  $('copy').disabled = !lines.length;
+}
+
+$('start').addEventListener('click', () => {
+  if (!audio.src) { alert('먼저 노래 파일을 골라 주세요.'); return; }
+  items = $('lyrics').value.split('\n').map(s => s.trim()).filter(Boolean)
+    .filter(s => !/^\[\s*end\s*\]$/i.test(s))
+    .map(s => ({text: s, section: s.startsWith('['), time: null}));
+  lyricIdx = items.map((it, i) => it.section ? -1 : i).filter(i => i >= 0);
+  if (!lyricIdx.length) { alert('가사를 붙여넣어 주세요.'); return; }
+  cursor = 0;
+  audio.currentTime = 0;
+  audio.play();
+  render();
+});
+
+function tap() {
+  if (cursor < 0 || cursor >= lyricIdx.length) return;
+  items[lyricIdx[cursor]].time = audio.currentTime;
+  cursor++;
+  render();
+}
+
+function undo() {
+  if (cursor <= 0) return;
+  cursor--;
+  items[lyricIdx[cursor]].time = null;
+  audio.currentTime = Math.max(0, audio.currentTime - 3);
+  render();
+}
+
+$('tap').addEventListener('click', tap);
+$('undo').addEventListener('click', undo);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  if (e.code === 'Space') { e.preventDefault(); tap(); }
+  if (e.code === 'Backspace') { e.preventDefault(); undo(); }
+});
+
+$('save').addEventListener('click', () => {
+  const blob = new Blob(['﻿' + $('out').value + '\n'], {type: 'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '가사타이밍.txt';
+  a.click();
+});
+$('copy').addEventListener('click', () => {
+  navigator.clipboard.writeText($('out').value).then(() => { $('copy').textContent = '복사됨'; });
+});
+</script>
+</body>
+</html>
